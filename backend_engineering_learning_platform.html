@@ -1,0 +1,1205 @@
+
+<h2 class="sr-only">Interactive backend engineering and systems thinking educational platform with diagrams, animations, and clickable concepts</h2>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;--bg2:#0f1525;--bg3:#151c30;--bg4:#1a2238;
+  --border:#ffffff14;--border2:#ffffff22;
+  --text:#e8eaf0;--text2:#9ba3b8;--text3:#6b7592;
+  --accent:#4f8ef7;--accent2:#7c5af7;--accent3:#00d4a0;--accent4:#f7914f;--accent5:#f74f6b;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+  --r:8px;--r2:12px;--r3:16px;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;overflow-x:hidden}
+.app{display:flex;min-height:100vh}
+nav{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;padding:20px 0}
+.nav-logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.nav-logo h1{font-size:14px;font-weight:600;color:var(--text);letter-spacing:.5px}
+.nav-logo p{font-size:11px;color:var(--text3);margin-top:3px}
+.nav-section{padding:8px 20px 4px;font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 20px;cursor:pointer;transition:all .15s;font-size:13px;color:var(--text2);border-left:2px solid transparent}
+.nav-item:hover{color:var(--text);background:var(--bg3)}
+.nav-item.active{color:var(--accent);background:var(--bg3);border-left-color:var(--accent)}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+main{flex:1;overflow-y:auto;min-width:0}
+.page{display:none;padding:40px 48px;max-width:900px}
+.page.active{display:block}
+.page-hero{margin-bottom:40px}
+.page-hero h2{font-size:28px;font-weight:600;margin-bottom:8px;line-height:1.3}
+.page-hero p{color:var(--text2);font-size:16px;line-height:1.7}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.badge-blue{background:#4f8ef720;color:var(--accent)}
+.badge-purple{background:#7c5af720;color:var(--accent2)}
+.badge-green{background:#00d4a020;color:var(--accent3)}
+.badge-orange{background:#f7914f20;color:var(--accent4)}
+.badge-red{background:#f74f6b20;color:var(--accent5)}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:24px;margin-bottom:20px}
+.card h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.card p{color:var(--text2);font-size:14px;line-height:1.7}
+.diagram-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:24px;margin:24px 0;position:relative;overflow:hidden}
+.diagram-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:20px}
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:12px 0}
+.flow-node{background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:10px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;position:relative;white-space:nowrap}
+.flow-node:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.flow-node.active-node{border-color:var(--accent);background:#4f8ef715;color:var(--accent)}
+.flow-arrow{color:var(--text3);font-size:18px;padding:0 8px;flex-shrink:0}
+.tooltip-box{background:var(--bg);border:1px solid var(--accent);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--text);margin-top:12px;display:none;line-height:1.6}
+.tooltip-box.show{display:block}
+.tooltip-box strong{color:var(--accent);display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+.vs-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:20px}
+.vs-card h4{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.vs-card ul{list-style:none;font-size:13px;color:var(--text2)}
+.vs-card ul li{padding:4px 0;padding-left:16px;position:relative}
+.vs-card ul li::before{content:'→';position:absolute;left:0;color:var(--accent3)}
+.step-list{counter-reset:steps;margin:16px 0}
+.step{display:flex;gap:16px;margin-bottom:16px;cursor:pointer}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--bg4);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text3);flex-shrink:0;font-family:var(--mono);transition:all .2s}
+.step:hover .step-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-content h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.step-content p{font-size:13px;color:var(--text2)}
+.anim-container{background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border);padding:20px;margin:20px 0;min-height:80px;position:relative}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);border:1px solid var(--border2);background:transparent;color:var(--text);cursor:pointer;font-size:13px;font-family:var(--sans);transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#3a7be0;border-color:#3a7be0;color:#fff}
+.toggle-group{display:flex;gap:0;border:1px solid var(--border2);border-radius:var(--r);overflow:hidden;width:fit-content;margin-bottom:20px}
+.toggle-btn{padding:6px 16px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);font-family:var(--sans);transition:all .15s}
+.toggle-btn.active{background:var(--accent);color:#fff}
+.arch-diagram{width:100%;margin:0;position:relative}
+.arch-diagram svg{width:100%;height:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-right:4px;margin-bottom:4px}
+.tag-blue{background:#4f8ef720;color:var(--accent)}
+.tag-green{background:#00d4a020;color:var(--accent3)}
+.tag-orange{background:#f7914f20;color:var(--accent4)}
+.tag-purple{background:#7c5af720;color:var(--accent2)}
+.tag-red{background:#f74f6b20;color:var(--accent5)}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.info-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:16px;cursor:pointer;transition:all .2s}
+.info-card:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.info-card .ic-icon{font-size:24px;margin-bottom:8px}
+.info-card h4{font-size:13px;font-weight:600;margin-bottom:4px}
+.info-card p{font-size:12px;color:var(--text3)}
+.code-block{background:#0a0e1a;border:1px solid var(--border);border-radius:var(--r);padding:16px;font-family:var(--mono);font-size:12px;color:#a8c5fa;line-height:1.8;overflow-x:auto;margin:12px 0}
+.code-block .keyword{color:#c792ea}
+.code-block .string{color:#c3e88d}
+.code-block .comment{color:#546e7a}
+.divider{height:1px;background:var(--border);margin:32px 0}
+.highlight-box{border-left:3px solid var(--accent3);padding:12px 16px;background:#00d4a008;border-radius:0 var(--r) var(--r) 0;margin:16px 0;font-size:14px;color:var(--text2)}
+.progress-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:2px;transition:width .5s ease}
+/* Animations */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes flow-anim{0%{transform:translateX(-4px);opacity:.5}100%{transform:translateX(4px);opacity:1}}
+@keyframes slide-in{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(2);opacity:0}}
+.animate-pulse{animation:pulse 2s infinite}
+.animate-slide{animation:slide-in .3s ease forwards}
+/* Request lifecycle animation */
+#req-anim{position:relative;height:160px;overflow:hidden}
+.req-layer{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.req-block{padding:8px 12px;border-radius:var(--r);border:1px solid var(--border2);font-size:12px;font-weight:600;text-align:center;min-width:80px;transition:all .3s}
+.req-packet{position:absolute;width:12px;height:12px;border-radius:50%;top:50%;transform:translateY(-50%);transition:all .8s cubic-bezier(.4,0,.2,1);opacity:0}
+/* SVG diagram styles */
+.arch-svg text{font-family:var(--sans)}
+</style>
+
+<div class="app">
+<nav>
+  <div class="nav-logo">
+    <h1>⬡ Backend.dev</h1>
+    <p>Systems & Architecture</p>
+  </div>
+  <div class="nav-section">Fundamentals</div>
+  <div class="nav-item active" onclick="showPage('intro')"><span class="nav-dot"></span>Introduction</div>
+  <div class="nav-item" onclick="showPage('client-server')"><span class="nav-dot"></span>Client-server model</div>
+  <div class="nav-item" onclick="showPage('http')"><span class="nav-dot"></span>HTTP lifecycle</div>
+  <div class="nav-item" onclick="showPage('apis')"><span class="nav-dot"></span>REST APIs</div>
+  <div class="nav-section">Core Components</div>
+  <div class="nav-item" onclick="showPage('databases')"><span class="nav-dot"></span>Databases</div>
+  <div class="nav-item" onclick="showPage('caching')"><span class="nav-dot"></span>Caching</div>
+  <div class="nav-item" onclick="showPage('lb')"><span class="nav-dot"></span>Load balancers</div>
+  <div class="nav-section">System Design</div>
+  <div class="nav-item" onclick="showPage('queues')"><span class="nav-dot"></span>Queues & brokers</div>
+  <div class="nav-item" onclick="showPage('workers')"><span class="nav-dot"></span>Background workers</div>
+  <div class="nav-item" onclick="showPage('microservices')"><span class="nav-dot"></span>Microservices</div>
+  <div class="nav-section">Scalability</div>
+  <div class="nav-item" onclick="showPage('scaling')"><span class="nav-dot"></span>Scaling strategies</div>
+  <div class="nav-item" onclick="showPage('reliability')"><span class="nav-dot"></span>Fault tolerance</div>
+  <div class="nav-item" onclick="showPage('latency')"><span class="nav-dot"></span>Latency vs throughput</div>
+  <div class="nav-section">Systems Thinking</div>
+  <div class="nav-item" onclick="showPage('systems')"><span class="nav-dot"></span>Feedback & bottlenecks</div>
+  <div class="nav-item" onclick="showPage('realworld')"><span class="nav-dot"></span>Real-world systems</div>
+</nav>
+
+<main>
+
+<!-- INTRO PAGE -->
+<div class="page active" id="page-intro">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-blue">Start here</span></div>
+    <h2>How backend engineering actually works</h2>
+    <p>A visual, interactive guide to the systems that power every app you use — from HTTP requests to distributed architectures.</p>
+  </div>
+  <div class="info-grid">
+    <div class="info-card" onclick="showPage('client-server')">
+      <div class="ic-icon">🖥</div>
+      <h4>Client-server model</h4>
+      <p>How browsers talk to servers</p>
+    </div>
+    <div class="info-card" onclick="showPage('http')">
+      <div class="ic-icon">↕</div>
+      <h4>HTTP lifecycle</h4>
+      <p>Anatomy of a web request</p>
+    </div>
+    <div class="info-card" onclick="showPage('databases')">
+      <div class="ic-icon">🗄</div>
+      <h4>Databases</h4>
+      <p>SQL vs NoSQL compared</p>
+    </div>
+    <div class="info-card" onclick="showPage('scaling')">
+      <div class="ic-icon">📈</div>
+      <h4>Scaling</h4>
+      <p>Horizontal vs vertical</p>
+    </div>
+    <div class="info-card" onclick="showPage('systems')">
+      <div class="ic-icon">🔁</div>
+      <h4>Systems thinking</h4>
+      <p>Feedback loops & bottlenecks</p>
+    </div>
+    <div class="info-card" onclick="showPage('realworld')">
+      <div class="ic-icon">🌐</div>
+      <h4>Real-world examples</h4>
+      <p>Uber, Netflix, Amazon flows</p>
+    </div>
+  </div>
+  <div class="highlight-box">
+    <strong style="color:var(--accent3);display:block;margin-bottom:4px">How to use this guide</strong>
+    Every concept includes an interactive diagram. Click on nodes in diagrams for deeper explanations. Use the toggle on some sections to switch between simple and advanced views.
+  </div>
+</div>
+
+<!-- CLIENT-SERVER PAGE -->
+<div class="page" id="page-client-server">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-blue">Fundamentals</span></div>
+    <h2>The client-server model</h2>
+    <p>Almost every system on the internet is built on a simple idea: one machine asks for something, another machine provides it.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Client-server architecture — click any component</div>
+    <svg class="arch-svg" viewBox="0 0 740 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Client -->
+      <g cursor="pointer" onclick="showInfo('cs','client')">
+        <rect x="20" y="60" width="130" height="60" rx="8" fill="#1a2238" stroke="#4f8ef740"/>
+        <rect x="20" y="60" width="130" height="60" rx="8" fill="transparent" stroke="#4f8ef7" stroke-width="0" id="cs-client-hl"/>
+        <text x="85" y="86" fill="#e8eaf0" font-size="13" font-weight="600" text-anchor="middle" font-family="DM Sans,sans-serif">Client</text>
+        <text x="85" y="104" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">Browser / App</text>
+      </g>
+      <!-- Arrow out -->
+      <g>
+        <line x1="152" y1="90" x2="240" y2="90" stroke="#4f8ef7" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <polygon points="236,85 248,90 236,95" fill="#4f8ef7"/>
+        <text x="195" y="82" fill="#4f8ef7" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">Request</text>
+      </g>
+      <!-- DNS -->
+      <g cursor="pointer" onclick="showInfo('cs','dns')">
+        <rect x="248" y="50" width="100" height="40" rx="8" fill="#1a2238" stroke="#7c5af740"/>
+        <text x="298" y="73" fill="#9ba3b8" font-size="12" font-weight="500" text-anchor="middle" font-family="DM Sans,sans-serif">DNS</text>
+      </g>
+      <!-- Arrow DNS to LB -->
+      <line x1="350" y1="70" x2="390" y2="70" stroke="#7c5af760" stroke-width="1" stroke-dasharray="3 3"/>
+      <!-- LB -->
+      <g cursor="pointer" onclick="showInfo('cs','lb')">
+        <rect x="390" y="50" width="120" height="40" rx="8" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="450" y="73" fill="#9ba3b8" font-size="12" font-weight="500" text-anchor="middle" font-family="DM Sans,sans-serif">Load balancer</text>
+      </g>
+      <!-- Arrows to servers -->
+      <line x1="450" y1="90" x2="450" y2="110" stroke="#00d4a060" stroke-width="1"/>
+      <line x1="450" y1="110" x2="570" y2="125" stroke="#00d4a060" stroke-width="1"/>
+      <line x1="450" y1="110" x2="570" y2="100" stroke="#00d4a060" stroke-width="1"/>
+      <line x1="450" y1="110" x2="570" y2="75" stroke="#00d4a060" stroke-width="1"/>
+      <!-- Servers -->
+      <g cursor="pointer" onclick="showInfo('cs','server')">
+        <rect x="570" y="60" width="100" height="30" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="620" y="79" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">Server 1</text>
+      </g>
+      <g cursor="pointer" onclick="showInfo('cs','server')">
+        <rect x="570" y="98" width="100" height="30" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="620" y="117" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">Server 2</text>
+      </g>
+      <g cursor="pointer" onclick="showInfo('cs','db')">
+        <rect x="686" y="78" width="46" height="30" rx="6" fill="#1a2238" stroke="#f7914f40"/>
+        <text x="709" y="97" fill="#9ba3b8" font-size="10" text-anchor="middle" font-family="DM Sans,sans-serif">DB</text>
+      </g>
+      <line x1="670" y1="75" x2="686" y2="88" stroke="#f7914f60" stroke-width="1"/>
+      <line x1="670" y1="113" x2="686" y2="98" stroke="#f7914f60" stroke-width="1"/>
+      <!-- Response arrow -->
+      <line x1="240" y1="108" x2="152" y2="108" stroke="#00d4a0" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <polygon points="156,103 144,108 156,113" fill="#00d4a0"/>
+      <text x="195" y="125" fill="#00d4a0" font-size="11" text-anchor="middle" font-family="DM Sans,sans-serif">Response</text>
+    </svg>
+    <div id="cs-info" class="tooltip-box"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="vs-card">
+      <h4><span class="tag tag-blue">CLIENT</span>Responsibilities</h4>
+      <ul>
+        <li>Sends HTTP requests to servers</li>
+        <li>Renders HTML, CSS, JavaScript</li>
+        <li>Manages local state and UI</li>
+        <li>Caches responses when possible</li>
+      </ul>
+    </div>
+    <div class="vs-card">
+      <h4><span class="tag tag-green">SERVER</span>Responsibilities</h4>
+      <ul>
+        <li>Listens for incoming connections</li>
+        <li>Processes business logic</li>
+        <li>Reads/writes to databases</li>
+        <li>Returns structured responses</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Why this separation matters</h3>
+    <p>Separating concerns lets you scale each part independently. A million users can share a few servers; each server can talk to one database. The client just needs a browser — all the complexity lives server-side.</p>
+  </div>
+</div>
+
+<!-- HTTP PAGE -->
+<div class="page" id="page-http">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-blue">Fundamentals</span></div>
+    <h2>The HTTP request lifecycle</h2>
+    <p>What happens between typing a URL and seeing a webpage? Dozens of steps, in milliseconds.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Animated request lifecycle — press play</div>
+    <div id="req-anim">
+      <div style="display:flex;flex-direction:column;gap:14px;padding:8px 0">
+        <div class="req-layer" style="position:relative;justify-content:flex-start;gap:12px">
+          <div class="req-block" id="rl-client" style="background:var(--bg4);border-color:var(--border2)">Browser</div>
+          <div style="flex:1;height:2px;background:var(--border);position:relative;align-self:center">
+            <div id="rl-p1" class="req-packet" style="background:var(--accent);left:0;top:-4px;width:10px;height:10px"></div>
+          </div>
+          <div class="req-block" id="rl-dns" style="background:var(--bg4)">DNS lookup</div>
+          <div style="flex:1;height:2px;background:var(--border);position:relative;align-self:center">
+            <div id="rl-p2" class="req-packet" style="background:var(--accent2);left:0;top:-4px;width:10px;height:10px"></div>
+          </div>
+          <div class="req-block" id="rl-tcp" style="background:var(--bg4)">TCP connect</div>
+          <div style="flex:1;height:2px;background:var(--border);position:relative;align-self:center">
+            <div id="rl-p3" class="req-packet" style="background:var(--accent3);left:0;top:-4px;width:10px;height:10px"></div>
+          </div>
+          <div class="req-block" id="rl-server" style="background:var(--bg4)">Server</div>
+        </div>
+        <div id="rl-status" style="text-align:center;font-size:12px;color:var(--text3);padding:4px 0;min-height:22px"></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="btn btn-primary" onclick="runHttpAnim()">▶ Animate request</button>
+          <div id="rl-timing" style="font-size:12px;color:var(--text3)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-list">
+    <div class="step" onclick="hlStep(1)">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>DNS resolution</h4>
+        <p>Your browser checks its cache, then queries a DNS server to translate "google.com" → 142.250.80.78 (an IP address). This is like looking up a phone number in a directory.</p>
+      </div>
+    </div>
+    <div class="step" onclick="hlStep(2)">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>TCP handshake</h4>
+        <p>Client sends SYN → server sends SYN-ACK → client sends ACK. This three-way dance establishes a reliable connection before any data is sent. Takes ~1 round-trip time.</p>
+      </div>
+    </div>
+    <div class="step" onclick="hlStep(3)">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h4>TLS handshake (HTTPS)</h4>
+        <p>For secure connections, certificates are exchanged and a shared encryption key is negotiated. Adds ~1 extra round trip but protects all subsequent data.</p>
+      </div>
+    </div>
+    <div class="step" onclick="hlStep(4)">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h4>HTTP request sent</h4>
+        <p>Browser sends a text-based request: method (GET/POST), URL path, headers (cookies, content-type, user-agent), and optionally a body.</p>
+      </div>
+    </div>
+    <div class="step" onclick="hlStep(5)">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h4>Server processing</h4>
+        <p>Web server routes the request to the right handler, which runs business logic, queries databases, and builds a response.</p>
+      </div>
+    </div>
+    <div class="step" onclick="hlStep(6)">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <h4>Response returned</h4>
+        <p>Server sends back a status code (200 OK, 404 Not Found, 500 Server Error), headers, and a body (HTML, JSON, etc.).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">HTTP status codes at a glance</div>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">
+      <div style="background:#4f8ef715;border:1px solid var(--accent);border-radius:var(--r);padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--accent)">1xx</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Informational</div></div>
+      <div style="background:#00d4a015;border:1px solid var(--accent3);border-radius:var(--r);padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--accent3)">2xx</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Success</div></div>
+      <div style="background:#7c5af715;border:1px solid var(--accent2);border-radius:var(--r);padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--accent2)">3xx</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Redirect</div></div>
+      <div style="background:#f7914f15;border:1px solid var(--accent4);border-radius:var(--r);padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--accent4)">4xx</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Client error</div></div>
+      <div style="background:#f74f6b15;border:1px solid var(--accent5);border-radius:var(--r);padding:10px;text-align:center"><div style="font-size:16px;font-weight:700;color:var(--accent5)">5xx</div><div style="font-size:11px;color:var(--text3);margin-top:4px">Server error</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- APIs PAGE -->
+<div class="page" id="page-apis">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-blue">Fundamentals</span></div>
+    <h2>REST APIs</h2>
+    <p>APIs are contracts between systems. REST is the most common style — it uses HTTP methods and URLs to represent operations on resources.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">REST resource model — click a method</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div id="rest-GET" class="flow-node" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer" onclick="showRestInfo('GET')">
+        <span style="color:var(--accent3);font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px">GET</span>
+        <span style="color:var(--text2);font-size:13px;font-family:var(--mono)">/api/users/:id</span>
+        <span style="margin-left:auto;color:var(--text3);font-size:12px">Read a resource</span>
+      </div>
+      <div id="rest-POST" class="flow-node" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer" onclick="showRestInfo('POST')">
+        <span style="color:var(--accent);font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px">POST</span>
+        <span style="color:var(--text2);font-size:13px;font-family:var(--mono)">/api/users</span>
+        <span style="margin-left:auto;color:var(--text3);font-size:12px">Create a resource</span>
+      </div>
+      <div id="rest-PUT" class="flow-node" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer" onclick="showRestInfo('PUT')">
+        <span style="color:var(--accent2);font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px">PUT</span>
+        <span style="color:var(--text2);font-size:13px;font-family:var(--mono)">/api/users/:id</span>
+        <span style="margin-left:auto;color:var(--text3);font-size:12px">Replace a resource</span>
+      </div>
+      <div id="rest-PATCH" class="flow-node" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer" onclick="showRestInfo('PATCH')">
+        <span style="color:var(--accent4);font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px">PATCH</span>
+        <span style="color:var(--text2);font-size:13px;font-family:var(--mono)">/api/users/:id</span>
+        <span style="margin-left:auto;color:var(--text3);font-size:12px">Update partially</span>
+      </div>
+      <div id="rest-DELETE" class="flow-node" style="display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer" onclick="showRestInfo('DELETE')">
+        <span style="color:var(--accent5);font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px">DELETE</span>
+        <span style="color:var(--text2);font-size:13px;font-family:var(--mono)">/api/users/:id</span>
+        <span style="margin-left:auto;color:var(--text3);font-size:12px">Remove a resource</span>
+      </div>
+      <div id="rest-info" class="tooltip-box"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>The 6 REST constraints</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+      <div style="padding:10px;background:var(--bg3);border-radius:var(--r)"><strong style="font-size:13px">Stateless</strong><p style="font-size:12px;color:var(--text2);margin-top:4px">Each request contains all info needed — no session state on server</p></div>
+      <div style="padding:10px;background:var(--bg3);border-radius:var(--r)"><strong style="font-size:13px">Uniform interface</strong><p style="font-size:12px;color:var(--text2);margin-top:4px">Standard HTTP methods and predictable URL patterns</p></div>
+      <div style="padding:10px;background:var(--bg3);border-radius:var(--r)"><strong style="font-size:13px">Cacheable</strong><p style="font-size:12px;color:var(--text2);margin-top:4px">Responses declare if they can be cached, improving performance</p></div>
+      <div style="padding:10px;background:var(--bg3);border-radius:var(--r)"><strong style="font-size:13px">Layered</strong><p style="font-size:12px;color:var(--text2);margin-top:4px">Client doesn't know if it's talking to a proxy, CDN, or origin</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASES PAGE -->
+<div class="page" id="page-databases">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-purple">Core Components</span></div>
+    <h2>Databases: SQL vs NoSQL</h2>
+    <p>How your data is stored and retrieved shapes everything about your system's performance and scalability.</p>
+  </div>
+  <div class="toggle-group">
+    <button class="toggle-btn active" onclick="dbToggle('simple',this)">Simple view</button>
+    <button class="toggle-btn" onclick="dbToggle('advanced',this)">Advanced view</button>
+  </div>
+  <div id="db-simple">
+    <div class="two-col">
+      <div class="vs-card" style="border-color:#4f8ef730">
+        <h4><span style="color:var(--accent)">■</span> SQL (Relational)</h4>
+        <ul>
+          <li>Data in tables with rows & columns</li>
+          <li>Fixed schema — structure defined upfront</li>
+          <li>Powerful JOIN queries</li>
+          <li>ACID transactions (bank-grade safety)</li>
+          <li>Examples: PostgreSQL, MySQL</li>
+        </ul>
+      </div>
+      <div class="vs-card" style="border-color:#00d4a030">
+        <h4><span style="color:var(--accent3)">■</span> NoSQL (Non-relational)</h4>
+        <ul>
+          <li>Documents, key-value, graphs, columns</li>
+          <li>Flexible/dynamic schema</li>
+          <li>Horizontally scalable</li>
+          <li>Eventual consistency (faster)</li>
+          <li>Examples: MongoDB, Redis, Cassandra</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div id="db-advanced" style="display:none">
+    <div class="diagram-wrap">
+      <div class="diagram-title">SQL table model</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead><tr style="background:var(--bg4)">
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);color:var(--accent);font-family:var(--mono)">user_id</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);color:var(--text2)">name</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);color:var(--text2)">email</th>
+            <th style="padding:8px 12px;text-align:left;border:1px solid var(--border);color:var(--text2)">created_at</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);color:var(--accent)">1</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text2)">Alice</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text3)">alice@example.com</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text3)">2024-01-01</td></tr>
+            <tr style="background:var(--bg3)"><td style="padding:8px 12px;border:1px solid var(--border);font-family:var(--mono);color:var(--accent)">2</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text2)">Bob</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text3)">bob@example.com</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text3)">2024-01-03</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="diagram-wrap">
+      <div class="diagram-title">NoSQL document model</div>
+      <div class="code-block">{ <span class="string">"_id"</span>: <span class="string">"64f3a..."</span>, <span class="string">"name"</span>: <span class="string">"Alice"</span>,<br>&nbsp;&nbsp;<span class="string">"orders"</span>: [{ <span class="string">"id"</span>: 1, <span class="string">"total"</span>: 49.99 }], <span class="comment">// Embedded!</span><br>&nbsp;&nbsp;<span class="string">"address"</span>: { <span class="string">"city"</span>: <span class="string">"Cape Town"</span> } }</div>
+    </div>
+    <div class="highlight-box"><strong style="color:var(--accent3)">When to choose what:</strong> Use SQL when data has clear relationships and consistency matters (banking, orders). Use NoSQL for high-write workloads, flexible schemas, or hierarchical data (social feeds, logs, IoT).</div>
+  </div>
+</div>
+
+<!-- CACHING PAGE -->
+<div class="page" id="page-caching">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-purple">Core Components</span></div>
+    <h2>Caching</h2>
+    <p>Caching is storing copies of expensive data in a faster location so future requests don't need to recompute or re-fetch it.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Cache hit vs cache miss — click to simulate</div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" onclick="simCache('hit')">Simulate cache HIT</button>
+        <button class="btn" onclick="simCache('miss')">Simulate cache MISS</button>
+      </div>
+      <div id="cache-flow" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div id="c-browser" class="req-block" style="border-color:var(--border2)">Browser</div>
+        <div class="flow-arrow">→</div>
+        <div id="c-cache" class="req-block" style="border-color:var(--border2)">Cache (Redis)</div>
+        <div id="c-arrow2" class="flow-arrow" style="opacity:.3">→</div>
+        <div id="c-server" class="req-block" style="opacity:.3">Server</div>
+        <div id="c-arrow3" class="flow-arrow" style="opacity:.3">→</div>
+        <div id="c-db" class="req-block" style="opacity:.3">Database</div>
+      </div>
+      <div id="cache-result" style="font-size:13px;color:var(--text3);min-height:20px"></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="vs-card">
+      <h4>Cache HIT ✓</h4>
+      <ul>
+        <li>Data found in cache</li>
+        <li>Returns in ~1ms (vs 50-200ms DB)</li>
+        <li>No database load</li>
+        <li>Scales to millions of requests</li>
+      </ul>
+    </div>
+    <div class="vs-card">
+      <h4>Cache MISS ✗</h4>
+      <ul>
+        <li>Data not in cache (expired or new)</li>
+        <li>Falls through to database</li>
+        <li>Stores result in cache for next time</li>
+        <li>Called "cache population"</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Caching strategies</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:var(--r)">
+        <span class="tag tag-blue">Cache-aside</span>
+        <span style="font-size:13px;color:var(--text2)">App checks cache first, on miss loads DB and writes to cache. Most common pattern.</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:var(--r)">
+        <span class="tag tag-green">Write-through</span>
+        <span style="font-size:13px;color:var(--text2)">Every write goes to cache AND DB simultaneously. Strong consistency.</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--bg3);border-radius:var(--r)">
+        <span class="tag tag-orange">Write-back</span>
+        <span style="font-size:13px;color:var(--text2)">Write to cache only, sync to DB later. Very fast writes, risk of data loss.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOAD BALANCER PAGE -->
+<div class="page" id="page-lb">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-purple">Core Components</span></div>
+    <h2>Load balancers</h2>
+    <p>A load balancer sits in front of your servers and distributes incoming requests across multiple instances — so no single server gets overwhelmed.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Load balancing strategies — click to compare</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+      <button class="btn" id="lb-rr" onclick="setLbStrategy('rr')">Round robin</button>
+      <button class="btn" id="lb-ll" onclick="setLbStrategy('ll')">Least connections</button>
+      <button class="btn" id="lb-ip" onclick="setLbStrategy('ip')">IP hashing</button>
+    </div>
+    <svg viewBox="0 0 600 200" style="width:100%;height:auto">
+      <rect x="10" y="80" width="110" height="40" rx="8" fill="#1a2238" stroke="#4f8ef740"/>
+      <text x="65" y="104" fill="#9ba3b8" font-size="12" text-anchor="middle" font-family="DM Sans">Load balancer</text>
+      <line x1="120" y1="88" x2="210" y2="60" stroke="#4f8ef760" stroke-width="1.5" id="lb-line1"/>
+      <line x1="120" y1="100" x2="210" y2="100" stroke="#4f8ef760" stroke-width="1.5" id="lb-line2"/>
+      <line x1="120" y1="112" x2="210" y2="140" stroke="#4f8ef760" stroke-width="1.5" id="lb-line3"/>
+      <rect x="210" y="42" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040" id="srv1"/>
+      <text x="265" y="64" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Server 1</text>
+      <rect x="210" y="82" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040" id="srv2"/>
+      <text x="265" y="104" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Server 2</text>
+      <rect x="210" y="122" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040" id="srv3"/>
+      <text x="265" y="144" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Server 3</text>
+      <text x="265" y="56" id="srv1-load" fill="#00d4a0" font-size="10" text-anchor="middle" font-family="DM Sans,monospace">33%</text>
+      <text x="265" y="97" id="srv2-load" fill="#00d4a0" font-size="10" text-anchor="middle" font-family="DM Sans,monospace">33%</text>
+      <text x="265" y="136" id="srv3-load" fill="#00d4a0" font-size="10" text-anchor="middle" font-family="DM Sans,monospace">34%</text>
+    </svg>
+    <div id="lb-desc" class="tooltip-box show" style="display:block"><strong>Round robin</strong>Requests are distributed sequentially — 1 to Server 1, 2 to Server 2, 3 to Server 3, then back to Server 1. Simple and effective when servers have equal capacity.</div>
+  </div>
+</div>
+
+<!-- QUEUES PAGE -->
+<div class="page" id="page-queues">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-green">System Design</span></div>
+    <h2>Queues and message brokers</h2>
+    <p>Queues decouple the parts of your system that produce work from the parts that do the work — enabling async processing and resilience.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Producer-consumer flow</div>
+    <svg viewBox="0 0 700 140" style="width:100%;height:auto">
+      <rect x="10" y="50" width="120" height="40" rx="8" fill="#1a2238" stroke="#4f8ef740"/>
+      <text x="70" y="69" fill="#e8eaf0" font-size="12" font-weight="600" text-anchor="middle" font-family="DM Sans">Producer</text>
+      <text x="70" y="84" fill="#9ba3b8" font-size="10" text-anchor="middle" font-family="DM Sans">Web server</text>
+      <line x1="130" y1="70" x2="200" y2="70" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- Queue -->
+      <rect x="200" y="40" width="220" height="60" rx="8" fill="#151c30" stroke="#7c5af740"/>
+      <text x="310" y="58" fill="#7c5af7" font-size="11" font-weight="600" text-anchor="middle" font-family="DM Sans">Message Queue</text>
+      <rect x="212" y="64" width="36" height="24" rx="4" fill="#7c5af730" stroke="#7c5af750"/>
+      <text x="230" y="79" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">msg</text>
+      <rect x="254" y="64" width="36" height="24" rx="4" fill="#7c5af730" stroke="#7c5af750"/>
+      <text x="272" y="79" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">msg</text>
+      <rect x="296" y="64" width="36" height="24" rx="4" fill="#7c5af730" stroke="#7c5af750"/>
+      <text x="314" y="79" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">msg</text>
+      <rect x="338" y="64" width="36" height="24" rx="4" fill="#7c5af715" stroke="#7c5af730"/>
+      <text x="356" y="79" fill="#6b7592" font-size="9" text-anchor="middle" font-family="DM Sans">...</text>
+      <!-- Consumers -->
+      <line x1="420" y1="55" x2="490" y2="45" stroke="#00d4a0" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="420" y1="70" x2="490" y2="70" stroke="#00d4a0" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <line x1="420" y1="85" x2="490" y2="95" stroke="#00d4a0" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="490" y="28" width="120" height="32" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+      <text x="550" y="48" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Worker 1</text>
+      <rect x="490" y="54" width="120" height="32" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+      <text x="550" y="74" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Worker 2</text>
+      <rect x="490" y="80" width="120" height="32" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+      <text x="550" y="100" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Worker 3</text>
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#4f8ef7" stroke-width="1.5" stroke-linecap="round"/></marker>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#00d4a0" stroke-width="1.5" stroke-linecap="round"/></marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="vs-card">
+      <h4>Why queues matter</h4>
+      <ul>
+        <li>Absorb traffic spikes gracefully</li>
+        <li>Retry failed work automatically</li>
+        <li>Scale producers and consumers independently</li>
+        <li>Survive server crashes (durable queues)</li>
+      </ul>
+    </div>
+    <div class="vs-card">
+      <h4>Common use cases</h4>
+      <ul>
+        <li>Email/notification sending</li>
+        <li>Image/video processing</li>
+        <li>Order fulfillment pipelines</li>
+        <li>Search index updates</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Popular message brokers</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <span class="tag tag-red">RabbitMQ</span>
+      <span class="tag tag-blue">Apache Kafka</span>
+      <span class="tag tag-green">AWS SQS</span>
+      <span class="tag tag-orange">Redis Pub/Sub</span>
+      <span class="tag tag-purple">Google Pub/Sub</span>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-top:12px">Kafka is the industry standard for high-throughput event streaming. RabbitMQ is simpler and better for traditional task queues. Redis is great when you already have it for caching.</p>
+  </div>
+</div>
+
+<!-- WORKERS PAGE -->
+<div class="page" id="page-workers">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-green">System Design</span></div>
+    <h2>Background workers</h2>
+    <p>Not everything needs to happen in real time. Background workers handle slow, expensive, or deferred work — keeping your API fast.</p>
+  </div>
+  <div class="diagram-wrap">
+    <div class="diagram-title">Synchronous vs asynchronous processing</div>
+    <div class="two-col" style="margin:0">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Synchronous (slow)</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Receive request</span><span class="tag tag-green">1ms</span>
+          </div>
+          <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Send email</span><span class="tag tag-red">2000ms</span>
+          </div>
+          <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Return response</span><span class="tag tag-orange">2001ms total</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Asynchronous (fast)</div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Receive request</span><span class="tag tag-green">1ms</span>
+          </div>
+          <div style="background:var(--bg4);border:1px solid #00d4a040;border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Enqueue email job</span><span class="tag tag-green">2ms</span>
+          </div>
+          <div style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);padding:8px 12px;font-size:12px;display:flex;justify-content:space-between">
+            <span>Return response</span><span class="tag tag-green">3ms total</span>
+          </div>
+          <div style="background:var(--bg3);border:1px dashed #00d4a040;border-radius:var(--r);padding:8px 12px;font-size:12px;color:var(--text3)">
+            ↳ Worker sends email (background, 2s later)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="highlight-box">Background jobs let your API respond in milliseconds while heavy work (emails, PDF generation, ML inference, external API calls) runs separately at its own pace.</div>
+</div>
+
+<!-- MICROSERVICES PAGE -->
+<div class="page" id="page-microservices">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-green">System Design</span></div>
+    <h2>Microservices vs monoliths</h2>
+    <p>One of the most debated architectural decisions: should your backend be one big application or many small ones?</p>
+  </div>
+  <div class="toggle-group">
+    <button class="toggle-btn active" onclick="msToggle('mono',this)">Monolith</button>
+    <button class="toggle-btn" onclick="msToggle('micro',this)">Microservices</button>
+  </div>
+  <div id="ms-mono">
+    <div class="diagram-wrap">
+      <div class="diagram-title">Monolithic architecture</div>
+      <svg viewBox="0 0 600 200" style="width:100%;height:auto">
+        <rect x="150" y="20" width="300" height="160" rx="12" fill="#151c30" stroke="#4f8ef730"/>
+        <text x="300" y="44" fill="#4f8ef7" font-size="11" font-weight="600" text-anchor="middle" font-family="DM Sans">Monolith</text>
+        <rect x="170" y="54" width="120" height="28" rx="6" fill="#1a2238" stroke="#4f8ef730"/>
+        <text x="230" y="72" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Auth service</text>
+        <rect x="310" y="54" width="120" height="28" rx="6" fill="#1a2238" stroke="#4f8ef730"/>
+        <text x="370" y="72" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Orders service</text>
+        <rect x="170" y="98" width="120" height="28" rx="6" fill="#1a2238" stroke="#4f8ef730"/>
+        <text x="230" y="116" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">User service</text>
+        <rect x="310" y="98" width="120" height="28" rx="6" fill="#1a2238" stroke="#4f8ef730"/>
+        <text x="370" y="116" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Payment service</text>
+        <rect x="240" y="142" width="120" height="28" rx="6" fill="#1a2238" stroke="#4f8ef730"/>
+        <text x="300" y="160" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Shared DB</text>
+        <text x="300" y="192" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">All code deployed together as one unit</text>
+      </svg>
+    </div>
+    <div class="two-col">
+      <div class="vs-card"><h4>✓ Monolith pros</h4><ul><li>Simple to develop and test</li><li>Easy to deploy initially</li><li>No network latency between parts</li><li>Best for small teams / early stage</li></ul></div>
+      <div class="vs-card"><h4>✗ Monolith cons</h4><ul><li>Slow deploy cycles as it grows</li><li>Can't scale parts independently</li><li>One bug can crash everything</li><li>Tech stack locked in</li></ul></div>
+    </div>
+  </div>
+  <div id="ms-micro" style="display:none">
+    <div class="diagram-wrap">
+      <div class="diagram-title">Microservices architecture</div>
+      <svg viewBox="0 0 700 200" style="width:100%;height:auto">
+        <rect x="10" y="80" width="90" height="40" rx="6" fill="#1a2238" stroke="#4f8ef740"/>
+        <text x="55" y="103" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">API Gateway</text>
+        <line x1="100" y1="90" x2="150" y2="50" stroke="#4f8ef760" stroke-width="1"/>
+        <line x1="100" y1="95" x2="150" y2="95" stroke="#4f8ef760" stroke-width="1"/>
+        <line x1="100" y1="105" x2="150" y2="140" stroke="#4f8ef760" stroke-width="1"/>
+        <line x1="100" y1="110" x2="150" y2="170" stroke="#4f8ef760" stroke-width="1"/>
+        <rect x="150" y="32" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="205" y="50" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Auth service</text>
+        <text x="205" y="63" fill="#6b7592" font-size="9" text-anchor="middle" font-family="DM Sans">Port 3001</text>
+        <rect x="150" y="77" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="205" y="95" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Orders service</text>
+        <text x="205" y="108" fill="#6b7592" font-size="9" text-anchor="middle" font-family="DM Sans">Port 3002</text>
+        <rect x="150" y="122" width="110" height="36" rx="6" fill="#1a2238" stroke="#00d4a040"/>
+        <text x="205" y="140" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">User service</text>
+        <text x="205" y="153" fill="#6b7592" font-size="9" text-anchor="middle" font-family="DM Sans">Port 3003</text>
+        <rect x="150" y="152" width="110" height="36" rx="6" fill="#1a2238" stroke="#f7914f40"/>
+        <text x="205" y="170" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Payment service</text>
+        <text x="205" y="183" fill="#6b7592" font-size="9" text-anchor="middle" font-family="DM Sans">Port 3004</text>
+        <!-- Separate DBs -->
+        <rect x="300" y="38" width="70" height="24" rx="4" fill="#1a2238" stroke="#f7914f40"/>
+        <text x="335" y="53" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">Auth DB</text>
+        <line x1="260" y1="50" x2="298" y2="50" stroke="#f7914f40" stroke-width="1"/>
+        <rect x="300" y="83" width="70" height="24" rx="4" fill="#1a2238" stroke="#f7914f40"/>
+        <text x="335" y="98" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">Orders DB</text>
+        <line x1="260" y1="95" x2="298" y2="95" stroke="#f7914f40" stroke-width="1"/>
+        <rect x="300" y="128" width="70" height="24" rx="4" fill="#1a2238" stroke="#f7914f40"/>
+        <text x="335" y="143" fill="#9ba3b8" font-size="9" text-anchor="middle" font-family="DM Sans">Users DB</text>
+        <line x1="260" y1="140" x2="298" y2="140" stroke="#f7914f40" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="two-col">
+      <div class="vs-card"><h4>✓ Microservices pros</h4><ul><li>Scale each service independently</li><li>Deploy parts without full redeploy</li><li>Teams work independently</li><li>Fault isolation (one crash ≠ all down)</li></ul></div>
+      <div class="vs-card"><h4>✗ Microservices cons</h4><ul><li>Complex networking and ops</li><li>Distributed tracing is hard</li><li>Data consistency across services</li><li>Overkill for small teams</li></ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCALING PAGE -->
+<div class="page" id="page-scaling">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-orange">Scalability</span></div>
+    <h2>Scaling strategies</h2>
+    <p>When your system needs to handle more load, you have two fundamental options — and each has very different implications.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Horizontal vs vertical scaling — drag the load slider</div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;color:var(--text2)">Traffic load: <span id="scale-val" style="color:var(--accent)">50%</span></label>
+      <input type="range" min="0" max="100" value="50" style="width:100%;margin-top:6px" oninput="updateScale(this.value)" id="scale-slider"/>
+    </div>
+    <div class="two-col" style="margin:0">
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Vertical scaling (Scale UP)</div>
+        <div id="vertical-viz" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--bg3);border-radius:var(--r);padding:12px">
+          <div id="v-server" style="background:var(--bg4);border:1px solid var(--border2);border-radius:var(--r);width:80px;height:80px;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;transition:all .3s">
+            <span id="v-icon" style="font-size:20px">🖥</span>
+            <span id="v-label" style="font-size:10px;color:var(--text3);margin-top:4px">1 big server</span>
+          </div>
+          <div id="v-warning" style="font-size:11px;color:var(--accent5);text-align:center;display:none">⚠ Approaching limit!</div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:8px">Upgrade the hardware. Has a ceiling — you can only get so big.</p>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Horizontal scaling (Scale OUT)</div>
+        <div id="horizontal-viz" style="background:var(--bg3);border-radius:var(--r);padding:12px;min-height:100px">
+          <div id="h-servers" style="display:grid;gap:6px;justify-items:center"></div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:8px">Add more servers. Theoretically unlimited. Needs a load balancer.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Rule of thumb</h3>
+    <p>Start vertical (it's simpler). Once you hit hardware limits or need 99.99% uptime, go horizontal. Most modern cloud apps use horizontal scaling with auto-scaling groups that add/remove servers based on traffic.</p>
+  </div>
+</div>
+
+<!-- RELIABILITY PAGE -->
+<div class="page" id="page-reliability">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-orange">Scalability</span></div>
+    <h2>Fault tolerance & reliability</h2>
+    <p>Production systems fail. The goal isn't zero failures — it's designing systems that survive failures gracefully.</p>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card" onclick="showFault('circuit')">
+      <div class="ic-icon">⚡</div>
+      <h4>Circuit breaker</h4>
+      <p>Stop calling a failing service</p>
+    </div>
+    <div class="info-card" onclick="showFault('retry')">
+      <div class="ic-icon">🔄</div>
+      <h4>Retry with backoff</h4>
+      <p>Try again, wait longer each time</p>
+    </div>
+    <div class="info-card" onclick="showFault('fallback')">
+      <div class="ic-icon">🛡</div>
+      <h4>Fallback</h4>
+      <p>Return a cached or default response</p>
+    </div>
+    <div class="info-card" onclick="showFault('bulkhead')">
+      <div class="ic-icon">🚢</div>
+      <h4>Bulkhead</h4>
+      <p>Isolate failures to one component</p>
+    </div>
+  </div>
+  <div id="fault-info" class="tooltip-box" style="margin-top:0"></div>
+
+  <div class="divider"></div>
+
+  <div class="card">
+    <h3>The SLA / uptime table</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px">
+      <thead><tr style="background:var(--bg3)">
+        <th style="padding:8px;text-align:left;border:1px solid var(--border);color:var(--text2)">Uptime</th>
+        <th style="padding:8px;text-align:left;border:1px solid var(--border);color:var(--text2)">Downtime/year</th>
+        <th style="padding:8px;text-align:left;border:1px solid var(--border);color:var(--text2)">Difficulty</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:8px;border:1px solid var(--border)">99%</td><td style="padding:8px;border:1px solid var(--border);color:var(--accent3)">3.65 days</td><td style="padding:8px;border:1px solid var(--border)"><span class="tag tag-green">Easy</span></td></tr>
+        <tr style="background:var(--bg3)"><td style="padding:8px;border:1px solid var(--border)">99.9%</td><td style="padding:8px;border:1px solid var(--border);color:var(--accent3)">8.7 hours</td><td style="padding:8px;border:1px solid var(--border)"><span class="tag tag-blue">Moderate</span></td></tr>
+        <tr><td style="padding:8px;border:1px solid var(--border)">99.99%</td><td style="padding:8px;border:1px solid var(--border);color:var(--accent4)">52 minutes</td><td style="padding:8px;border:1px solid var(--border)"><span class="tag tag-orange">Hard</span></td></tr>
+        <tr style="background:var(--bg3)"><td style="padding:8px;border:1px solid var(--border)">99.999%</td><td style="padding:8px;border:1px solid var(--border);color:var(--accent5)">5.26 minutes</td><td style="padding:8px;border:1px solid var(--border)"><span class="tag tag-red">Very hard</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- LATENCY PAGE -->
+<div class="page" id="page-latency">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-orange">Scalability</span></div>
+    <h2>Latency vs throughput</h2>
+    <p>Two of the most important metrics in backend engineering — and they often pull in opposite directions.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="vs-card" style="border-color:#4f8ef730">
+      <h4 style="color:var(--accent)">Latency</h4>
+      <p style="font-size:13px;color:var(--text2);margin-top:8px">How long does a single request take? Time from request to response. Measured in milliseconds.</p>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+        <div>L1 cache: ~1 ns</div>
+        <div>RAM access: ~100 ns</div>
+        <div>SSD read: ~100 μs</div>
+        <div>Network round trip: ~1-100 ms</div>
+        <div>DB query: ~1-50 ms</div>
+      </div>
+    </div>
+    <div class="vs-card" style="border-color:#00d4a030">
+      <h4 style="color:var(--accent3)">Throughput</h4>
+      <p style="font-size:13px;color:var(--text2);margin-top:8px">How many requests can you handle per second? Capacity of the system. Measured in RPS (requests/sec).</p>
+      <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+        <div>Small app: ~100 RPS</div>
+        <div>Medium app: ~1,000 RPS</div>
+        <div>Large app: ~10,000 RPS</div>
+        <div>Google: ~100,000+ RPS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">The latency-throughput trade-off — adjust concurrency</div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;color:var(--text2)">Concurrent requests: <span id="conc-val" style="color:var(--accent)">10</span></label>
+      <input type="range" min="1" max="100" value="10" style="width:100%;margin-top:6px" oninput="updateConcurrency(this.value)" id="conc-slider"/>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div style="background:var(--bg3);border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Avg latency</div>
+        <div id="latency-display" style="font-size:24px;font-weight:600;color:var(--accent);font-family:var(--mono)">12ms</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:var(--r);padding:12px;text-align:center">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">Throughput</div>
+        <div id="throughput-display" style="font-size:24px;font-weight:600;color:var(--accent3);font-family:var(--mono)">833 RPS</div>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--text3);margin-top:12px">As concurrency increases, throughput first rises (more work done) then falls as servers get overwhelmed. Latency increases under load as requests queue up.</p>
+  </div>
+</div>
+
+<!-- SYSTEMS THINKING PAGE -->
+<div class="page" id="page-systems">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-red">Systems Thinking</span></div>
+    <h2>Feedback loops & bottlenecks</h2>
+    <p>Systems thinking is about understanding how components interact — the reinforcing loops, the constraints, and the second-order effects you didn't expect.</p>
+  </div>
+
+  <div class="diagram-wrap">
+    <div class="diagram-title">Reinforcing feedback loop — the database bottleneck spiral</div>
+    <svg viewBox="0 0 600 200" style="width:100%;height:auto">
+      <defs><marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#f74f6b" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+      <rect x="230" y="10" width="140" height="34" rx="8" fill="#1a2238" stroke="#f74f6b40"/>
+      <text x="300" y="31" fill="#f74f6b" font-size="12" font-weight="600" text-anchor="middle" font-family="DM Sans">Traffic spike</text>
+      <path d="M 370 27 Q 520 27 520 100" fill="none" stroke="#f74f6b50" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <rect x="460" y="82" width="130" height="34" rx="8" fill="#1a2238" stroke="#f74f6b40"/>
+      <text x="525" y="102" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">DB connections max</text>
+      <path d="M 520 116 Q 520 160 370 160" fill="none" stroke="#f74f6b50" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <rect x="230" y="143" width="140" height="34" rx="8" fill="#1a2238" stroke="#f7914f40"/>
+      <text x="300" y="163" fill="#f7914f" font-size="11" text-anchor="middle" font-family="DM Sans">Requests timeout</text>
+      <path d="M 230 160 Q 80 160 80 100" fill="none" stroke="#f7914f50" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <rect x="10" y="82" width="140" height="34" rx="8" fill="#1a2238" stroke="#f7914f40"/>
+      <text x="80" y="102" fill="#9ba3b8" font-size="11" text-anchor="middle" font-family="DM Sans">Retries amplify load</text>
+      <path d="M 80 82 Q 80 27 230 27" fill="none" stroke="#f7914f50" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <text x="300" y="192" fill="#6b7592" font-size="10" text-anchor="middle" font-family="DM Sans">Each failure causes more failures — a death spiral</text>
+    </svg>
+  </div>
+
+  <div class="two-col">
+    <div class="vs-card">
+      <h4>Finding bottlenecks</h4>
+      <ul>
+        <li>Profile under realistic load</li>
+        <li>Look at the slowest percentile (p99)</li>
+        <li>Check CPU, memory, I/O, network separately</li>
+        <li>The loudest complaint ≠ the real bottleneck</li>
+      </ul>
+    </div>
+    <div class="vs-card">
+      <h4>Second-order effects</h4>
+      <ul>
+        <li>Adding cache → cache invalidation bugs</li>
+        <li>More servers → thundering herd on DB</li>
+        <li>Faster deploys → more config errors</li>
+        <li>Timeouts too short → retries cause load</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="highlight-box"><strong style="color:var(--accent3)">Little's Law:</strong> Average requests in system = arrival rate × average time in system. If requests take longer (higher latency), more pile up. This is why latency spikes directly cause capacity problems.</div>
+</div>
+
+<!-- REAL WORLD PAGE -->
+<div class="page" id="page-realworld">
+  <div class="page-hero">
+    <div style="margin-bottom:12px"><span class="badge badge-red">Systems Thinking</span></div>
+    <h2>Real-world system examples</h2>
+    <p>How do major platforms actually work? Here are simplified versions of systems you use every day.</p>
+  </div>
+
+  <div class="toggle-group">
+    <button class="toggle-btn active" onclick="showSystem('uber',this)">Uber</button>
+    <button class="toggle-btn" onclick="showSystem('netflix',this)">Netflix</button>
+    <button class="toggle-btn" onclick="showSystem('amazon',this)">Amazon</button>
+  </div>
+
+  <div id="sys-uber">
+    <div class="diagram-wrap">
+      <div class="diagram-title">Uber — ride request flow (simplified)</div>
+      <div class="step-list">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h4>Rider requests ride</h4><p>App sends GPS location to Uber API. API Gateway routes to Dispatch service.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h4>Location service queries nearby drivers</h4><p>Geospatial index (like Redis GEO) finds all drivers within X km radius in real time.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h4>Matching algorithm selects driver</h4><p>Weighs distance, rating, ETA, surge pricing. Sends WebSocket push to driver app.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><h4>Trip tracking via streaming</h4><p>Driver app sends GPS every second. Kafka streams location to rider app and to backend for ETAs.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content"><h4>Payment processed async</h4><p>On trip end, payment event is queued. Worker charges card, updates ledger, sends receipt email.</p></div></div>
+      </div>
+      <div class="highlight-box"><strong style="color:var(--accent3)">Key insight:</strong> Uber's core challenge is real-time geospatial data at scale. They process ~100M GPS pings/minute. The matching problem is essentially a distributed, latency-sensitive database query.</div>
+    </div>
+  </div>
+
+  <div id="sys-netflix" style="display:none">
+    <div class="diagram-wrap">
+      <div class="diagram-title">Netflix — video streaming flow (simplified)</div>
+      <div class="step-list">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h4>You press play</h4><p>Client requests the video manifest (a list of available quality levels and chunk URLs) from the API.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h4>CDN delivers chunks</h4><p>Video is pre-split into 2-10 second chunks at multiple bitrates and distributed to edge servers globally (Netflix uses Open Connect).</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h4>Adaptive bitrate streaming</h4><p>Your client monitors bandwidth and automatically switches quality. Drops from 4K → 1080p → 720p if connection slows.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><h4>Recommendation engine (offline)</h4><p>ML models train nightly on viewing data stored in S3. Recommendations are pre-computed and cached in Cassandra.</p></div></div>
+      </div>
+      <div class="highlight-box"><strong style="color:var(--accent3)">Key insight:</strong> Netflix solves bandwidth, not compute. The trick is getting video physically close to users before they press play. 15% of global internet traffic is Netflix — almost all served from edge caches.</div>
+    </div>
+  </div>
+
+  <div id="sys-amazon" style="display:none">
+    <div class="diagram-wrap">
+      <div class="diagram-title">Amazon — order placement flow (simplified)</div>
+      <div class="step-list">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h4>Add to cart / checkout</h4><p>Cart service (DynamoDB) holds items. Checkout triggers an Order service via API Gateway.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h4>Payment processed</h4><p>Synchronous call to Payment service. On success, an "OrderPlaced" event is emitted to SNS/SQS.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h4>Multiple consumers react</h4><p>Inventory service decrements stock. Warehouse service creates pick list. Email service sends confirmation. All asynchronous.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><h4>Fulfillment & shipping</h4><p>Warehouse systems route to nearest facility. Shipping service assigns carrier and creates tracking number via separate event stream.</p></div></div>
+      </div>
+      <div class="highlight-box"><strong style="color:var(--accent3)">Key insight:</strong> Amazon pioneered event-driven microservices. The "OrderPlaced" event fans out to dozens of independent services. Any service can fail without affecting others — orders still get fulfilled.</div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const page = document.getElementById('page-'+id);
+  if(page) page.classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.querySelector('main').scrollTop = 0;
+}
+
+const csInfo = {
+  client:{title:'Client',text:'The client is any device or application that makes requests — a browser, mobile app, or another server. It knows nothing about how servers are implemented, only the API contract.'},
+  dns:{title:'DNS (Domain Name System)',text:'DNS translates human-readable domain names (google.com) into IP addresses (142.250.80.78). It\'s like a phone book for the internet. Results are cached at multiple levels to speed up resolution.'},
+  lb:{title:'Load Balancer',text:'The load balancer distributes incoming requests across multiple servers. It health-checks servers and routes around failures. It\'s the single entry point for all traffic — a reverse proxy.'},
+  server:{title:'Server',text:'Application servers run your business logic. They\'re stateless — they process a request and return a response without remembering previous requests. This makes them easy to scale horizontally.'},
+  db:{title:'Database',text:'The database is the source of truth. Unlike servers, databases are stateful — they persist data across requests. This makes them the hardest component to scale and the most likely bottleneck.'}
+};
+
+function showInfo(prefix, key) {
+  const info = csInfo[key];
+  if(!info) return;
+  const box = document.getElementById(prefix+'-info');
+  box.innerHTML = `<strong>${info.title}</strong>${info.text}`;
+  box.classList.add('show');
+  box.classList.add('animate-slide');
+}
+
+const restInfo = {
+  'GET':{title:'GET — Read',text:'Fetches a resource. Safe (no side effects) and idempotent (same result every time). The server never changes data for a GET. Can be cached by CDNs and browsers.'},
+  'POST':{title:'POST — Create',text:'Creates a new resource. Not idempotent — calling it twice creates two records. The response body typically includes the created resource with its new ID.'},
+  'PUT':{title:'PUT — Replace',text:'Replaces an entire resource. Idempotent — calling it twice gives the same result. You must send ALL fields, not just the changed ones.'},
+  'PATCH':{title:'PATCH — Update',text:'Updates part of a resource. You only send the fields you want to change. More efficient than PUT for partial updates.'},
+  'DELETE':{title:'DELETE — Remove',text:'Removes a resource. Idempotent — deleting something that doesn\'t exist is still a success (or 404). Returns 204 No Content on success.'}
+};
+
+function showRestInfo(method) {
+  document.querySelectorAll('[id^="rest-"]').forEach(el=>{if(!el.id.includes('info'))el.classList.remove('active-node')});
+  document.getElementById('rest-'+method).classList.add('active-node');
+  const info = restInfo[method];
+  const box = document.getElementById('rest-info');
+  box.innerHTML = `<strong>${info.title}</strong>${info.text}`;
+  box.classList.add('show');
+}
+
+let rlRunning = false;
+function runHttpAnim() {
+  if(rlRunning) return;
+  rlRunning = true;
+  const steps = [
+    {el:'rl-dns',color:'var(--accent)',msg:'DNS resolving google.com → 142.250.80.78...'},
+    {el:'rl-tcp',color:'var(--accent2)',msg:'TCP handshake: SYN → SYN-ACK → ACK...'},
+    {el:'rl-server',color:'var(--accent3)',msg:'Server processing request, querying database...'},
+    {el:null,color:null,msg:'✓ Response received: 200 OK (42ms total)'}
+  ];
+  const blocks = ['rl-client','rl-dns','rl-tcp','rl-server'];
+  blocks.forEach(b=>{const el=document.getElementById(b);if(el){el.style.borderColor='var(--border2)';el.style.color=''}});
+  let i=0;
+  document.getElementById('rl-timing').textContent = '';
+  const go = ()=>{
+    if(i>=steps.length){rlRunning=false;document.getElementById('rl-timing').textContent='Total: ~42ms';return}
+    const s=steps[i];
+    document.getElementById('rl-status').textContent=s.msg;
+    if(s.el){const el=document.getElementById(s.el);if(el){el.style.borderColor=s.color;el.style.color=s.color}}
+    i++;
+    setTimeout(go,900);
+  };
+  document.getElementById('rl-status').textContent='Starting request...';
+  setTimeout(go,300);
+}
+
+function hlStep(n) {}
+
+function simCache(type) {
+  const nodes = ['c-browser','c-cache','c-server','c-db'];
+  nodes.forEach(n=>{const el=document.getElementById(n);if(el){el.style.borderColor='var(--border2)';el.style.opacity='1'}});
+  document.getElementById('c-arrow2').style.opacity='0.3';
+  document.getElementById('c-arrow3').style.opacity='0.3';
+  document.getElementById('c-server').style.opacity='0.3';
+  document.getElementById('c-db').style.opacity='0.3';
+  const result = document.getElementById('cache-result');
+  if(type==='hit'){
+    document.getElementById('c-browser').style.borderColor='var(--accent)';
+    setTimeout(()=>{document.getElementById('c-cache').style.borderColor='var(--accent3)';result.style.color='var(--accent3)';result.textContent='✓ Cache HIT — returned in ~1ms. Database not consulted.';},300);
+  } else {
+    document.getElementById('c-browser').style.borderColor='var(--accent)';
+    setTimeout(()=>{document.getElementById('c-cache').style.borderColor='var(--accent5)';},300);
+    setTimeout(()=>{document.getElementById('c-arrow2').style.opacity='1';document.getElementById('c-server').style.opacity='1';document.getElementById('c-server').style.borderColor='var(--accent2)';},700);
+    setTimeout(()=>{document.getElementById('c-arrow3').style.opacity='1';document.getElementById('c-db').style.opacity='1';document.getElementById('c-db').style.borderColor='var(--accent4)';result.style.color='var(--accent4)';result.textContent='✗ Cache MISS — fell through to database (~85ms). Result stored in cache for next time.';},1100);
+  }
+}
+
+function dbToggle(view, btn) {
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('db-simple').style.display = view==='simple'?'block':'none';
+  document.getElementById('db-advanced').style.display = view==='advanced'?'block':'none';
+}
+
+function msToggle(view, btn) {
+  document.querySelectorAll('#page-microservices .toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ms-mono').style.display = view==='mono'?'block':'none';
+  document.getElementById('ms-micro').style.display = view==='micro'?'block':'none';
+}
+
+const lbStrategies = {
+  rr:{title:'Round robin',text:'Requests are distributed sequentially — 1 to Server 1, 2 to Server 2, 3 to Server 3, then back to Server 1. Simple and effective when servers have equal capacity.',loads:['33%','33%','34%']},
+  ll:{title:'Least connections',text:'New requests go to the server with the fewest active connections. Better for long-running requests where some take more time than others.',loads:['12%','51%','37%']},
+  ip:{title:'IP hashing',text:'The client\'s IP address determines which server handles all their requests. Guarantees the same client always hits the same server — useful for session persistence.',loads:['41%','28%','31%']}
+};
+function setLbStrategy(key) {
+  const s = lbStrategies[key];
+  document.getElementById('lb-desc').innerHTML = `<strong>${s.title}</strong>${s.text}`;
+  document.getElementById('srv1-load').textContent = s.loads[0];
+  document.getElementById('srv2-load').textContent = s.loads[1];
+  document.getElementById('srv3-load').textContent = s.loads[2];
+  document.querySelectorAll('#page-lb .btn').forEach(b=>b.classList.remove('btn-primary'));
+  document.getElementById('lb-'+key).classList.add('btn-primary');
+}
+
+function updateScale(val) {
+  document.getElementById('scale-val').textContent = val + '%';
+  const servers = Math.max(1, Math.ceil(val / 25));
+  const vLoad = Math.min(100, parseInt(val) * 1.2);
+  const v = document.getElementById('v-server');
+  v.style.width = (60 + vLoad * 0.5) + 'px';
+  v.style.height = (60 + vLoad * 0.5) + 'px';
+  v.style.borderColor = vLoad > 80 ? 'var(--accent5)' : vLoad > 50 ? 'var(--accent4)' : 'var(--border2)';
+  document.getElementById('v-label').textContent = vLoad > 80 ? '⚠ Near limit' : '1 big server';
+  document.getElementById('v-warning').style.display = vLoad > 80 ? 'block' : 'none';
+  const hc = document.getElementById('h-servers');
+  hc.style.gridTemplateColumns = `repeat(${Math.min(servers,4)},1fr)`;
+  hc.innerHTML = '';
+  for(let i=0;i<servers;i++){hc.innerHTML+=`<div style="background:var(--bg4);border:1px solid var(--accent3)40;border-radius:var(--r);padding:8px;text-align:center;font-size:10px;color:var(--text3)">🖥<br>srv${i+1}</div>`}
+}
+
+function updateConcurrency(val) {
+  document.getElementById('conc-val').textContent = val;
+  const v = parseInt(val);
+  const latency = Math.round(10 + (v > 50 ? (v-50)*3 : 0) + v * 0.1);
+  const throughput = Math.round((v / latency * 1000) * 0.85);
+  document.getElementById('latency-display').textContent = latency + 'ms';
+  document.getElementById('throughput-display').textContent = throughput.toLocaleString() + ' RPS';
+}
+
+const faultInfo = {
+  circuit:{title:'Circuit breaker',text:'Like an electrical circuit breaker: after N failures, "open" the circuit and return errors immediately without trying the failing service. After a timeout, try again ("half-open"). Prevents cascading failures. Used heavily in microservices.'},
+  retry:{title:'Retry with exponential backoff',text:'When a request fails, try again — but wait a bit longer each time: 1s, 2s, 4s, 8s... Add random jitter to prevent all clients retrying simultaneously (the "thundering herd"). Set a max retry count.'},
+  fallback:{title:'Fallback / graceful degradation',text:'When a service fails, return a less-ideal but still useful response. Example: if the recommendation engine is down, show top-10 popular items instead. Users get something rather than an error page.'},
+  bulkhead:{title:'Bulkhead isolation',text:'Named after ship bulkheads that stop flooding from spreading. Isolate thread pools or connection pools per service — if payment service hangs, it doesn\'t exhaust connections for the rest of the system.'}
+};
+
+function showFault(key) {
+  const info = faultInfo[key];
+  const box = document.getElementById('fault-info');
+  box.innerHTML = `<strong>${info.title}</strong>${info.text}`;
+  box.classList.add('show');
+}
+
+function showSystem(sys, btn) {
+  ['uber','netflix','amazon'].forEach(s=>{document.getElementById('sys-'+s).style.display='none'});
+  document.getElementById('sys-'+sys).style.display='block';
+  document.querySelectorAll('#page-realworld .toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+updateScale(50);
+updateConcurrency(10);
+</script>
